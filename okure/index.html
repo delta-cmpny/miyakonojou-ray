@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#FAF8F5">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Ray 遅れの案内</title>
+  <link rel="stylesheet" href="style.css"><link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <script src="config.js" defer></script><script src="app.js" defer></script>
+</head>
+<body>
+  <header><h1><span class="ray">Ray</span> 遅れの案内</h1><p id="mode" hidden></p></header>
+  <main>
+    <section id="login">
+      <form id="login-form"><label for="pass">合言葉</label><input id="pass" type="password" inputmode="numeric" autocomplete="current-password" required><button type="submit" class="primary">はじめる</button></form>
+      <p id="login-message" role="status"></p>
+    </section>
+    <div id="staff" hidden>
+      <p id="offline" role="status" hidden>電波が無いため、前に読んだ名簿を出しています</p>
+      <div class="composer">
+        <section><h2>① 名前を選ぶ</h2><label for="search" class="sr-only">名前・よみ</label><input id="search" type="search" placeholder="名前・よみ"><div id="people" class="people"></div></section>
+        <section><h2 id="minutes-heading">② 遅らせる時間</h2><div id="minutes" class="minutes"><button type="button" data-minutes="15" aria-pressed="false">+15分</button><button type="button" data-minutes="30" aria-pressed="false">+30分</button><button type="button" data-minutes="45" aria-pressed="false">+45分</button></div>
+          <h2>③ 送る</h2><p id="sms-note" hidden>LINEが無い方なので、SMSで送ります(試作のため、実際には送りません)</p>
+          <button id="send" class="primary" type="button" disabled>送る</button>
+          <details id="preview"><summary>送る文を見る</summary><pre id="preview-text"></pre></details>
+          <p id="send-message" role="status" aria-live="polite"></p>
+        </section>
+      </div>
+      <section class="today"><div class="section-heading"><h2>今日送った案内</h2><button id="refresh" type="button">更新</button></div><p id="today-message" role="status"></p><div id="sends"></div></section>
+      <footer><button id="logout" type="button" class="quiet">合言葉を入れ直す</button></footer>
+    </div>
+  </main>
+</body>
+</html>
