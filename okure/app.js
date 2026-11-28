@@ -58,7 +58,7 @@ function fill(template, values) { return template.replace(/\{([^{}]+)\}/g,(all,k
 function renderSelection() {
   document.querySelectorAll('[data-minutes]').forEach(button => { button.setAttribute('aria-pressed',String(Number(button.dataset.minutes)===minutes)); button.disabled=sending; });
   $('send').disabled = sending || !person || !minutes;
-  $('send').textContent = person && minutes ? `${person.name}様に「+${minutes}分」を送る` : '送る';
+  $('send').textContent = sending ? '送っています…' : person && minutes ? `${person.name}様に「+${minutes}分」を送る` : '送る';
   $('sms-note').hidden = person?.channel !== 'SMS';
   $('preview').hidden = !person || !minutes;
   $('preview-text').textContent = person && minutes && roster ? fill(roster.template[person.channel==='LINE'?'line':'sms'],{'名前':person.name,'分':minutes}) : '';
@@ -103,10 +103,10 @@ async function loadToday() {
   finally { loadingToday=false; }
 }
 $('login-form').addEventListener('submit',async event => {
-  event.preventDefault(); const button=event.submitter; button.disabled=true; pass=$('pass').value; $('login-message').textContent='';
+  event.preventDefault(); const button=event.submitter || $('login-form').querySelector('button'); button.disabled=true; button.textContent='確かめています…'; pass=$('pass').value; $('login-message').textContent='';
   try { const data=await api({a:'login'}); if(data.ok) {save(PASS_KEY,pass); await loadRoster();} else if(pass) $('login-message').textContent=LOGIN_ERROR; }
   catch(error) { $('login-message').textContent=LOGIN_ERROR; }
-  finally {button.disabled=false;}
+  finally {button.disabled=false; button.textContent='はじめる';}
 });
 $('search').addEventListener('input',renderPeople);
 $('minutes').addEventListener('click',event => {
@@ -135,5 +135,6 @@ $('refresh').addEventListener('click',loadToday);
 $('logout').addEventListener('click',() => resetLogin());
 setInterval(() => {if(document.visibilityState==='visible' && !$('staff').hidden) loadToday();},10000);
 document.addEventListener('visibilitychange',() => {if(document.visibilityState==='visible' && !$('staff').hidden) loadToday();});
-if(pass) loadRoster();
+// 覚えた合言葉で開く時は、名簿が届くまで(数秒)待っていると分かるようにする。
+if(pass) { $('login-message').textContent='名簿を読み込んでいます…'; loadRoster(); }
 if('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});

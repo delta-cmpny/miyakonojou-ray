@@ -18,6 +18,8 @@ async function reply(nextChoice) {
   lastChoice=nextChoice;
   $('retry').hidden=true; $('change').hidden=true; $('phone').hidden=true;
   $('reply-badge').hidden=true; $('previous-reply').hidden=true;
+  // Apps Scriptの答えは数秒かかるので、待っている間の言葉を出す。
+  $('reply-message').textContent=nextChoice!==undefined ? 'ご返事を送っています…' : '読み込んでいます…';
   const controller=new AbortController(), timer=setTimeout(() => controller.abort(),15000);
   try {
     if(!window.OKURE_CONFIG.apiUrl) throw Error('api');
