@@ -41,13 +41,18 @@ function revealOnMobile(id) {
   const target=$(id), rect=target.getBoundingClientRect();
   if(rect.top < 0 || rect.bottom > window.innerHeight) target.scrollIntoView({behavior:'smooth',block:'start'});
 }
+function normalizeKana(value) { return String(value || '').normalize('NFKC').replace(/\s/g,'').replace(/[ァ-ヶ]/g,char => String.fromCharCode(char.charCodeAt(0)-0x60)); }
 function renderPeople() {
-  const query = $('search').value.trim();
+  const query = normalizeKana($('search-kana').value);
+  const phone = $('search-phone').disabled ? '' : $('search-phone').value.normalize('NFKC').replace(/\D/g,'');
   $('people').replaceChildren();
   if (!roster) return;
-  roster.people.filter(p => p.name.includes(query) || p.kana.includes(query)).forEach(p => {
+  const people = roster.people.filter(p => (normalizeKana(p.name).includes(query) || normalizeKana(p.kana).includes(query)) && (!phone || (p.phone || '').includes(phone)))
+    .sort((a,b) => normalizeKana(a.kana).localeCompare(normalizeKana(b.kana),'ja'));
+  if (!people.length) appendText($('people'),'見つかりません。よみか電話番号を変えてください');
+  people.forEach(p => {
     const button=document.createElement('button'), name=document.createElement('span'), channel=document.createElement('small');
-    button.type='button'; name.textContent=p.name; channel.textContent=p.channel;
+    button.type='button'; name.textContent=p.name; channel.textContent=p.channel+(p.phone ? '・'+p.phone.slice(-4) : '');
     button.append(name,channel); button.setAttribute('aria-pressed',String(person?.id===p.id));
     button.addEventListener('click',() => { if(sending) return; if(person?.id!==p.id) requestId=newRequestId(); person=p; renderPeople(); renderSelection(); revealOnMobile('minutes-heading'); });
     button.disabled=sending;
@@ -67,12 +72,16 @@ async function loadRoster() {
   try {
     const data=await api({a:'roster'});
     if (!data.ok) { if(pass) $('login-message').textContent=ROSTER_ERROR; return; }
-    roster=data; save(ROSTER_KEY,JSON.stringify(data)); $('offline').hidden=true;
+    roster=data;
+    const cached={...data,people:data.people.map(({phone,...person}) => person)};
+    save(ROSTER_KEY,JSON.stringify(cached)); $('offline').hidden=true;
+    $('search-phone').disabled=false; $('search-phone').placeholder='電話番号の一部';
   } catch (error) {
     try { roster=JSON.parse(saved(ROSTER_KEY)); } catch (ignored) { roster=null; }
     if (!pass) return;
     if (!roster) { $('login-message').textContent=ROSTER_ERROR; return; }
     $('offline').hidden=false;
+    $('search-phone').disabled=true; $('search-phone').placeholder='電波のある時だけ';
   }
   if (!pass) return;
   showStaff(); setMode(roster.mode); renderPeople(); renderSelection(); await loadToday();
@@ -108,7 +117,8 @@ $('login-form').addEventListener('submit',async event => {
   catch(error) { $('login-message').textContent=LOGIN_ERROR; }
   finally {button.disabled=false; button.textContent='はじめる';}
 });
-$('search').addEventListener('input',renderPeople);
+$('search-kana').addEventListener('input',renderPeople);
+$('search-phone').addEventListener('input',renderPeople);
 $('minutes').addEventListener('click',event => {
   const button=event.target.closest('[data-minutes]'); if(!button || sending) return;
   const next=Number(button.dataset.minutes); if(minutes!==next) requestId=newRequestId(); minutes=next; renderSelection(); revealOnMobile('send');
@@ -121,6 +131,7 @@ $('send').addEventListener('click',async () => {
     if(data.ok && pass) {
       // LINEで本当に送った時だけ「送りました」。試し・SMS(試作)は状態の言葉をそのまま出す。
       $('send-message').textContent=data.send && data.send.status!=='sent' ? data.send.statusLabel : '送りました'; person=null; minutes=null; requestId=''; $('preview').open=false;
+      $('search-kana').value=''; $('search-phone').value='';
       renderPeople(); renderSelection();
       noticeTimer=setTimeout(() => { $('send-message').textContent=''; },4000);
       await loadToday();

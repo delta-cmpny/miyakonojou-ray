@@ -19,7 +19,13 @@
     <div id="staff" hidden>
       <p id="offline" role="status" hidden>電波が無いため、前に読んだ名簿を出しています</p>
       <div class="composer">
-        <section><h2>① 名前を選ぶ</h2><label for="search" class="sr-only">名前・よみ</label><input id="search" type="search" placeholder="名前・よみ"><div id="people" class="people"></div></section>
+        <section><h2>① 名前を選ぶ</h2>
+          <div class="search-fields">
+            <div><label for="search-kana" class="sr-only">よみで探す</label><input id="search-kana" type="search" autocomplete="off" placeholder="よみ(ひらがな)"></div>
+            <div><label for="search-phone" class="sr-only">電話番号で探す</label><input id="search-phone" type="search" inputmode="numeric" autocomplete="off" placeholder="電話番号の一部"></div>
+          </div>
+          <div id="people" class="people"></div>
+        </section>
         <section><h2 id="minutes-heading">② 遅らせる時間</h2><div id="minutes" class="minutes"><button type="button" data-minutes="15" aria-pressed="false">+15分</button><button type="button" data-minutes="30" aria-pressed="false">+30分</button><button type="button" data-minutes="45" aria-pressed="false">+45分</button></div>
           <h2>③ 送る</h2><p id="sms-note" hidden>LINEが無い方なので、SMSで送ります(試作のため、実際には送りません)</p>
           <button id="send" class="primary" type="button" disabled>送る</button>
